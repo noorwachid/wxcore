@@ -102,11 +102,18 @@ public:
 		_storeStorage(&_storage, key, value);
 	}
 
-	V& setGet(K const& key, V const& value) {
+	void set(K const& key, V&& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
 			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 		}
-		return *_storeStorage(&_storage, key, value);
+		_storeStorage(&_storage, key, static_cast<V&&>(value));
+	}
+
+	V& setGet(K const& key, V&& value) {
+		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
+			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+		}
+		return *_storeStorage(&_storage, key, static_cast<V&&>(value));
 	}
 
 	void clear() {
@@ -260,6 +267,42 @@ private:
 			}
 			if (bucket->entry.key == key) {
 				bucket->entry.value = value;
+				return &bucket->entry.value;
+			}
+		}
+		return nullptr;
+	}
+
+	V* _storeStorage(Storage* storage, K const& key, V&& value) {
+		int index = hash(key) & (storage->capacity - 1);
+		for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
+			int currentIndex = index + probeDistance;
+			if (currentIndex >= storage->capacity) {
+				currentIndex -= storage->capacity;
+			}
+			Bucket* bucket = storage->buckets + currentIndex;
+			if (!bucket->occupied) {
+				bucket->occupied = true;
+				bucket->nextIndex = -1;  // FIX: terminate properly
+				bucket->previousIndex = -1;
+
+				new (&bucket->entry.key) K(key);
+				new (&bucket->entry.value) V(static_cast<V&&>(value));
+
+				storage->count++;
+
+				if (storage->firstIndex == -1) {
+					storage->firstIndex = currentIndex;
+					storage->lastIndex = currentIndex;
+				} else {
+					storage->buckets[storage->lastIndex].nextIndex = currentIndex;
+					bucket->previousIndex = storage->lastIndex;
+					storage->lastIndex = currentIndex;
+				}
+				return &bucket->entry.value;
+			}
+			if (bucket->entry.key == key) {
+				bucket->entry.value = static_cast<V&&>(value);
 				return &bucket->entry.value;
 			}
 		}

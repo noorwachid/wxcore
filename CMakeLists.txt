@@ -10,9 +10,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(SOURCES
 	source/Wx/Assert.cpp
+	source/Wx/Conv.cpp
 	source/Wx/Hash.cpp
 	source/Wx/String.cpp
-	source/Wx/Conv.cpp
 	source/Wx/UTF8.cpp
 )
 
