@@ -1,3 +1,4 @@
 # Wx
-base library abstraction
+core library abstraction
+
 
