@@ -33,8 +33,6 @@ public:
 		if (count == -1) {
 			count = _count - offset;
 		}
-		BOUNDS_CHECK(offset, _count);
-		BOUNDS_CHECK(offset + count - 1, _count);
 
 		return Span(count, _items + offset);
 	}

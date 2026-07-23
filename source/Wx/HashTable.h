@@ -109,6 +109,13 @@ public:
 		_storeStorage(&_storage, key, static_cast<V&&>(value));
 	}
 
+	V& setGet(K const& key, V const& value) {
+		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
+			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+		}
+		return *_storeStorage(&_storage, key, value);
+	}
+
 	V& setGet(K const& key, V&& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
 			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);

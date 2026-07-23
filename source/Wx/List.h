@@ -84,7 +84,6 @@ public:
 	}
 
 	void insert(int index, T const& item) {
-		BOUNDS_CHECK(index, _count);
 		_ensureFit(1);
 		memmove(
 			&_items[index + 1],
@@ -96,7 +95,6 @@ public:
 	}
 
 	void insert(int index, T&& item) {
-		BOUNDS_CHECK(index, _count);
 		_ensureFit(1);
 		memmove(
 			&_items[index + 1],
@@ -112,7 +110,6 @@ public:
 	}
 
 	void insertRangeEx(int index, int count, T const* items) {
-		BOUNDS_CHECK(index, _count);
 		_ensureFit(count);
 		memmove(
 			&_items[index + count],
@@ -127,7 +124,7 @@ public:
 
 
 	void remove(int index) {
-		BOUNDS_CHECK(index, _count);
+		// BOUNDS_CHECK(index, _count);
 		_items[index].~T();
 		memmove(
 			&_items[index],
@@ -138,7 +135,7 @@ public:
 	}
 
 	void removeRange(int index, int count = -1) {
-		BOUNDS_CHECK(index, _count);
+		// BOUNDS_CHECK(index, _count);
 		if (count == -1) {
 			count = _count - index;
 		}
@@ -204,12 +201,12 @@ public:
 	}
 
 	T const& operator[](int index) const {
-		BOUNDS_CHECK(index, _count);
+		// BOUNDS_CHECK(index, _count);
 		return _items[index];
 	}
 
 	T& operator[](int index) {
-		BOUNDS_CHECK(index, _count);
+		// BOUNDS_CHECK(index, _count);
 		return _items[index];
 	}
 
