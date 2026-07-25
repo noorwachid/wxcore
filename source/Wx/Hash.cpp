@@ -24,6 +24,18 @@ Uint32 GetHash(Uint32 v) {
 	return h;
 }
 
+Uint32 CombineHash(Uint32 a, Uint32 b) {
+	Uint32 h = a ^ (b + 0x9e3779b9u + (a << 6) + (a >> 2));
+
+	h ^= h >> 16;
+	h *= 0x85ebca6bu;
+	h ^= h >> 13;
+	h *= 0xc2b2ae35u;
+	h ^= h >> 16;
+
+	return h;
+}
+
 Uint32 GetHash(Int8 v) {
 	return GetHash((Uint8) v);
 }
