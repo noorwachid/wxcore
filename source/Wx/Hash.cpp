@@ -1,10 +1,10 @@
 #include "Wx/Hash.h"
 
-Uint32 hash(Uint8 v) {
+Uint32 GetHash(Uint8 v) {
 	return v;
 }
 
-Uint32 hash(Uint16 v) {
+Uint32 GetHash(Uint16 v) {
 	Uint16 x = v;
 	x ^= x >> 7;
 	x *= 0x9E37; // golden ratio-ish constant
@@ -12,7 +12,7 @@ Uint32 hash(Uint16 v) {
 	return x;
 }
 
-Uint32 hash(Uint32 v) {
+Uint32 GetHash(Uint32 v) {
 	 Uint32 h = v;
 
 	 h ^= h >> 16;
@@ -24,14 +24,14 @@ Uint32 hash(Uint32 v) {
 	return h;
 }
 
-Uint32 hash(Int8 v) {
-	return hash((Uint8) v);
+Uint32 GetHash(Int8 v) {
+	return GetHash((Uint8) v);
 }
 
-Uint32 hash(Int16 v) {
-	return hash((Uint16) v);
+Uint32 GetHash(Int16 v) {
+	return GetHash((Uint16) v);
 }
 
-Uint32 hash(Int32 v) {
-	return hash((Uint32) v);
+Uint32 GetHash(Int32 v) {
+	return GetHash((Uint32) v);
 }

@@ -33,16 +33,16 @@ public:
 			_currentIndex = _value.firstIndex;
 		}
 
-		Entry const& get() const {
+		Entry const& Get() const {
 			Bucket* bucket = _value.buckets + _currentIndex;
 			return bucket->entry;
 		}
 
-		bool hasNext() const {
+		bool HasNext() const {
 			return _currentIndex != -1;
 		}
 
-		void next() {
+		void Next() {
 			_currentIndex = _value.buckets[_currentIndex].nextIndex;
 		}
 
@@ -60,70 +60,70 @@ public:
 	}
 
 	HashTable(HashTable const& other) {
-		_storage = _copyStorage(other._storage.capacity, &other._storage);
+		_storage = CopyStorage(other._storage.capacity, &other._storage);
 	}
 
 	HashTable(HashTable&& other) {
-		_storage = _moveStorage(&other._storage);
+		_storage = MoveStorage(&other._storage);
 	}
 
 	~HashTable() {
-		_deleteStorage(&_storage);
+		DeleteStorage(&_storage);
 	}
 
 	void operator=(HashTable const& other) {
 		if (_storage.buckets == other._storage.buckets) return;
-		_deleteStorage(&_storage);
-		_storage = _copyStorage(other._storage.capacity, &other._storage);
+		DeleteStorage(&_storage);
+		_storage = CopyStorage(other._storage.capacity, &other._storage);
 	}
 
 	void operator=(HashTable&& other) {
 		if (_storage.buckets == other._storage.buckets) return;
-		_deleteStorage(&_storage);
-		_storage = _moveStorage(&other._storage);
+		DeleteStorage(&_storage);
+		_storage = MoveStorage(&other._storage);
 	}
 
 	V const& operator[](K const& key) const {
-		return *_query(key);
+		return *Query(key);
 	}
 
 	V& operator[](K const& key) {
-		return *_query(key);
+		return *Query(key);
 	}
 
-	bool has(K const& key) const {
-		return _query(key) != nullptr;
+	bool Has(K const& key) const {
+		return Query(key) != nullptr;
 	}
 
-	void set(K const& key, V const& value) {
+	void Set(K const& key, V const& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+			Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 		}
-		_storeStorage(&_storage, key, value);
+		StoreStorage(&_storage, key, value);
 	}
 
-	void set(K const& key, V&& value) {
+	void Set(K const& key, V&& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+			Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 		}
-		_storeStorage(&_storage, key, static_cast<V&&>(value));
+		StoreStorage(&_storage, key, static_cast<V&&>(value));
 	}
 
-	V& setGet(K const& key, V const& value) {
+	V& SetGet(K const& key, V const& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+			Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 		}
-		return *_storeStorage(&_storage, key, value);
+		return *StoreStorage(&_storage, key, value);
 	}
 
-	V& setGet(K const& key, V&& value) {
+	V& SetGet(K const& key, V&& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+			Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 		}
-		return *_storeStorage(&_storage, key, static_cast<V&&>(value));
+		return *StoreStorage(&_storage, key, static_cast<V&&>(value));
 	}
 
-	void clear() {
+	void Clear() {
 		if (_storage.buckets == nullptr) return;
 		for (int i = 0; i < _storage.capacity; i++) {
 			Bucket& bucket = _storage.buckets[i];
@@ -138,44 +138,44 @@ public:
 
 	}
 
-	void reserve(int capacity) {
+	void Reserve(int capacity) {
 		if (capacity <= _storage.capacity) return;
-		Storage newStorage = _copyStorage(capacity, &_storage);
-		_deleteStorage(&_storage);
+		Storage newStorage = CopyStorage(capacity, &_storage);
+		DeleteStorage(&_storage);
 		_storage = newStorage;
 	}
 
-	int capacity() const {
+	int GetCapacity() const {
 		return _storage.capacity;
 	}
 
-	int count() const {
+	int Count() const {
 		return _storage.count;
 	}
 
-	bool isEmpty() const {
+	bool IsEmpty() const {
 		return _storage.count == 0;
 	}
 
-	Iterator iterate() const {
+	Iterator Iterate() const {
 		return Iterator(_storage);
 	}
 
-	V& get(K const& key) {
-		return *_query(key);
+	V& Get(K const& key) {
+		return *Query(key);
 	}
 
-	V const& get(K const& key) const {
-		return *_query(key);
+	V const& Get(K const& key) const {
+		return *Query(key);
 	}
 
-	V* getOrNull(K const& key) const {
-		return _query(key);
+	V* GetOrNull(K const& key) const {
+		return Query(key);
 	}
 
 private:
-	V* _query(K const& key) const {
-		int index = hash(key) & (_storage.capacity - 1);
+	V* Query(K const& key) const {
+		int index = GetHash(key) & (_storage.capacity - 1);
 
 		for (int probeDistance = 0; probeDistance < _storage.capacity; probeDistance++) {
 			int current = index + probeDistance;
@@ -189,7 +189,7 @@ private:
 		return nullptr;
 	}
 
-	Storage _copyStorage(int capacity, Storage const* oldStorage) {
+	Storage CopyStorage(int capacity, Storage const* oldStorage) {
 		Storage newStorage;
 		Bucket* newBuckets = (Bucket*) ::operator new(capacity * sizeof(Bucket) * capacity);
 
@@ -210,14 +210,14 @@ private:
 		int oldCurrentIndex = oldStorage->firstIndex;
 		while (oldCurrentIndex != -1) {
 			Bucket* oldBucket = oldStorage->buckets + oldCurrentIndex;
-			_storeStorage(&newStorage, oldBucket->entry.key, oldBucket->entry.value);
+			StoreStorage(&newStorage, oldBucket->entry.key, oldBucket->entry.value);
 			oldCurrentIndex = oldBucket->nextIndex;
 		}
 
 		return newStorage;
 	}
 
-	Storage _moveStorage(Storage* storage) {
+	Storage MoveStorage(Storage* storage) {
 		Storage moved = *storage;
 		storage->buckets = nullptr;
 		storage->capacity = 0;
@@ -227,7 +227,7 @@ private:
 		return moved;
 	}
 
-	void _deleteStorage(Storage* storage) {
+	void DeleteStorage(Storage* storage) {
 		if (storage->buckets == nullptr) return;
 		for (int i = 0; i < storage->capacity; i++) {
 			Bucket& bucket = storage->buckets[i];
@@ -244,8 +244,8 @@ private:
 		storage->lastIndex = -1;
 	}
 
-	V* _storeStorage(Storage* storage, K const& key, V const& value) {
-		int index = hash(key) & (storage->capacity - 1);
+	V* StoreStorage(Storage* storage, K const& key, V const& value) {
+		int index = GetHash(key) & (storage->capacity - 1);
 		for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
 			int currentIndex = index + probeDistance;
 			if (currentIndex >= storage->capacity) {
@@ -280,8 +280,8 @@ private:
 		return nullptr;
 	}
 
-	V* _storeStorage(Storage* storage, K const& key, V&& value) {
-		int index = hash(key) & (storage->capacity - 1);
+	V* StoreStorage(Storage* storage, K const& key, V&& value) {
+		int index = GetHash(key) & (storage->capacity - 1);
 		for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
 			int currentIndex = index + probeDistance;
 			if (currentIndex >= storage->capacity) {

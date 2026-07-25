@@ -7,15 +7,15 @@ class RefObject {
 public:
 	virtual ~RefObject() = default;
 
-	int countRef() const {
+	int CountRef() const {
 		return _refCount.load(std::memory_order_acquire);
 	}
 
-	void addRef() const {
+	void AddRef() const {
 		_refCount.fetch_add(1, std::memory_order_relaxed);
 	}
 
-	int removeRef() const {
+	int RemoveRef() const {
 		return _refCount.fetch_sub(1, std::memory_order_acq_rel);
 	}
 
@@ -34,22 +34,22 @@ public:
 	}
 
 	Ref(Ref const& other) {
-		_retain(other._ptr);
+		Retain(other._ptr);
 	}
 
 	template <typename D>
 	Ref(Ref<D> const& derivedOther) {
-		_retain(derivedOther.ptr());
+		Retain(derivedOther.GetPtr());
 	}
 
 	~Ref() {
-		_release();
+		Release();
 	}
 
 	void operator=(Ref const& other) {
 		if (_ptr == other._ptr) return;
-		_release();
-		_retain(other._ptr);
+		Release();
+		Retain(other._ptr);
 	}
 
 	friend bool operator==(Ref const& a, Ref const& b) {
@@ -70,9 +70,9 @@ public:
 
 	template <typename D>
 	void operator=(Ref<D> const& derivedOther) {
-		if (_ptr == derivedOther.ptr()) return;
-		_release();
-		_retain(derivedOther.ptr());
+		if (_ptr == derivedOther.GetPtr()) return;
+		Release();
+		Retain(derivedOther.GetPtr());
 	}
 
 	T* operator->() const {
@@ -83,7 +83,7 @@ public:
 		return *_ptr;
 	}
 
-	T* ptr() const {
+	T* GetPtr() const {
 		return _ptr;
 	}
 
@@ -92,15 +92,15 @@ public:
 	}
 
 private:
-	void _retain(T* ptr) {
+	void Retain(T* ptr) {
 		_ptr = ptr;
 		if (_ptr == nullptr) return;
-		_ptr->addRef();
+		_ptr->AddRef();
 	}
 
-	void _release() {
+	void Release() {
 		if (_ptr == nullptr) return;
-		if (_ptr->removeRef() == 1) {
+		if (_ptr->RemoveRef() == 1) {
 			delete _ptr;
 			_ptr = nullptr;
 		}

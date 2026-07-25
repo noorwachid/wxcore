@@ -11,11 +11,11 @@ public:
 	}
 
 	List(int count, T const* items) {
-		_init(count, items);
+		Init(count, items);
 	}
 
 	List(List const& copy) {
-		_init(copy._count, copy._items);
+		Init(copy._count, copy._items);
 	}
 
 	List(List&& copy) {
@@ -50,7 +50,7 @@ public:
 		new (this) List(static_cast<List&&>(copy));
 	}
 
-	int find(T const& item) {
+	int Find(T const& item) {
 		for (int i = 0; i < _count; i++) {
 			if (_items[i] == item) {
 				return i;
@@ -59,32 +59,32 @@ public:
 		return -1;
 	}
 
-	void append(T const& item) {
-		_ensureFit(1);
+	void Append(T const& item) {
+		EnsureFit(1);
 		new (_items + _count) T(item);
 		_count++;
 	}
 
-	void append(T&& item) {
-		_ensureFit(1);
+	void Append(T&& item) {
+		EnsureFit(1);
 		new (_items + _count) T(static_cast<T&&>(item));
 		_count++;
 	}
 
-	void appendRange(List<T> const& list) {
-		appendRangeEx(list.count(), list.ptr());
+	void AppendRange(List<T> const& list) {
+		AppendRangeEx(list.Count(), list.GetPtr());
 	}
 
-	void appendRangeEx(int count, T const* items) {
-		_ensureFit(count);
+	void AppendRangeEx(int count, T const* items) {
+		EnsureFit(count);
 		for (int i = 0; i < count; i++) {
 			new (_items + _count + i) T(items[i]);
 		}
 		_count += count;
 	}
 
-	void insert(int index, T const& item) {
-		_ensureFit(1);
+	void Insert(int index, T const& item) {
+		EnsureFit(1);
 		memmove(
 			&_items[index + 1],
 			&_items[index],
@@ -94,8 +94,8 @@ public:
 		_count++;
 	}
 
-	void insert(int index, T&& item) {
-		_ensureFit(1);
+	void Insert(int index, T&& item) {
+		EnsureFit(1);
 		memmove(
 			&_items[index + 1],
 			&_items[index],
@@ -105,12 +105,12 @@ public:
 		_count++;
 	}
 
-	void insertRange(int index, List<T> const& list) {
-		insertRangeEx(index, list.count(), list.ptr());
+	void InsertRange(int index, List<T> const& list) {
+		InsertRangeEx(index, list.Count(), list.GetPtr());
 	}
 
-	void insertRangeEx(int index, int count, T const* items) {
-		_ensureFit(count);
+	void InsertRangeEx(int index, int count, T const* items) {
+		EnsureFit(count);
 		memmove(
 			&_items[index + count],
 			&_items[index],
@@ -123,7 +123,7 @@ public:
 	}
 
 
-	void remove(int index) {
+	void Remove(int index) {
 		// BOUNDS_CHECK(index, _count);
 		_items[index].~T();
 		memmove(
@@ -134,7 +134,7 @@ public:
 		_count--;
 	}
 
-	void removeRange(int index, int count = -1) {
+	void RemoveRange(int index, int count = -1) {
 		// BOUNDS_CHECK(index, _count);
 		if (count == -1) {
 			count = _count - index;
@@ -150,18 +150,18 @@ public:
 		_count -= count;
 	}
 
-	void removeLast() {
-		remove(count() - 1);
+	void RemoveLast() {
+		Remove(Count() - 1);
 	}
 
-	void clear() {
+	void Clear() {
 		for (int i = 0; i < _count; i++) {
 			_items[i].~T();
 		}
 		_count = 0;
 	}
 
-	void reserve(int capacity) {
+	void Reserve(int capacity) {
 		if (capacity <= _capacity) return;
 		T* newItems = reinterpret_cast<T*>(::operator new(sizeof(T) * capacity));
 		if (_items) {
@@ -172,31 +172,31 @@ public:
 		_capacity = capacity;
 	}
 
-	int count() const {
+	int Count() const {
 		return _count;
 	}
 
-	bool isEmpty() const {
+	bool IsEmpty() const {
 		return _count == 0;
 	}
 
-	T* const ptr() const {
+	T* const GetPtr() const {
 		return _items;
 	}
 
-	T const& first() const {
+	T const& GetFirst() const {
 		return _items[0];
 	}
 
-	T& first() {
+	T& GetFirst() {
 		return _items[0];
 	}
 
-	T const& last() const {
+	T const& GetLast() const {
 		return _items[_count - 1];
 	}
 
-	T& last() {
+	T& GetLast() {
 		return _items[_count - 1];
 	}
 
@@ -211,14 +211,14 @@ public:
 	}
 
 private:
-	void _ensureFit(int newItemCount) {
+	void EnsureFit(int newItemCount) {
 		int fit = _count + newItemCount;
 		if (fit > _capacity) {
-			reserve(fit > _capacity * 2 ? fit : _capacity * 2);
+			Reserve(fit > _capacity * 2 ? fit : _capacity * 2);
 		}
 	}
 
-	void _init(int count, T const* items) {
+	void Init(int count, T const* items) {
 		_items = (T*) ::operator new(sizeof(T) * count);
 		_count = count;
 		_capacity = count;
