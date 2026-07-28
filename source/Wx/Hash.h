@@ -2,16 +2,16 @@
 
 #include "Wx/Numeric.h"
 
-Uint32 GetHash(Uint8 v);
+Uint32 getHash(Uint8 v);
 
-Uint32 GetHash(Uint16 v);
+Uint32 getHash(Uint16 v);
 
-Uint32 GetHash(Uint32 v);
+Uint32 getHash(Uint32 v);
 
-Uint32 CombineHash(Uint32 a, Uint32 b);
+Uint32 combineHash(Uint32 a, Uint32 b);
 
-Uint32 GetHash(Int8 v);
+Uint32 getHash(Int8 v);
 
-Uint32 GetHash(Int16 v);
+Uint32 getHash(Int16 v);
 
-Uint32 GetHash(Int32 v);
+Uint32 getHash(Int32 v);

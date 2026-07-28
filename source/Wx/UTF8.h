@@ -4,13 +4,13 @@
 #include "Wx/Numeric.h"
 
 namespace UTF8 {
-	String Expand(Uint32 codepoint);
+	String expand(Uint32 codepoint);
 
-	Uint32 CollapseEx(int count, Byte const* items, int index = 0);
+	Uint32 collapseEx(int count, Byte const* items, int index = 0);
 
-	Uint32 Collapse(String const& text, int index = 0);
+	Uint32 collapse(String const& text, int index = 0);
 
-	Uint32 CollapseAdvanceEx(int count, Byte const* items, int& index);
+	Uint32 collapseAdvanceEx(int count, Byte const* items, int& index);
 
-	Uint32 CollapseAdvance(String const& text, int& index);
+	Uint32 collapseAdvance(String const& text, int& index);
 }
