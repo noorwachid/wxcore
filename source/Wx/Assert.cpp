@@ -1,7 +1,7 @@
 #include <cstdlib>
 #include <cstdio>
 
-void assertLog(char const* cond, char const* msg, char const* file, int line) {
+void AssertLog(char const* cond, char const* msg, char const* file, int line) {
 	fprintf(stderr, 
 		"AssertionFailure:\n"
 		" condition: %s\n"  
@@ -11,7 +11,7 @@ void assertLog(char const* cond, char const* msg, char const* file, int line) {
 	abort(); 
 }
 
-void nullCheckLog(char const* cond, char const* file, int line) {
+void NullCheckLog(char const* cond, char const* file, int line) {
 	fprintf(stderr, 
 		"NullCheckFailure:\n"
 		" condition: %s is null\n"  
@@ -20,7 +20,7 @@ void nullCheckLog(char const* cond, char const* file, int line) {
 	abort(); 
 }
 
-void boundsCheckLog(int idx, int count, char const* file, int line) {
+void BoundsCheckLog(int idx, int count, char const* file, int line) {
 	fprintf(stderr, 
 		"BoundsCheckFailure:\n"
 		" condition: accessing index %d out of %d\n"  

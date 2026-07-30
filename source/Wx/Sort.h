@@ -8,8 +8,8 @@ class InternalSortImpl {
 public:
 	InternalSortImpl() = delete;
 
-	static void sort(List<T>& list, Func<int (T const& a, T const& b)> const& comp) {
-		PartialSort(list, 0, list.count() - 1, comp);
+	static void Sort(List<T>& list, Func<int (T const& a, T const& b)> const& comp) {
+		PartialSort(list, 0, list.Count() - 1, comp);
 	}
 
 	static void PartialSort(List<T>& list, int low, int high, Func<int (T const& a, T const& b)> const& comp) {
@@ -45,6 +45,6 @@ private:
 };
 
 template <typename T>
-void sort(List<T>& list, Func<int (T const& a, T const& b)> const& comp) {
-	InternalSortImpl<T>::sort(list, comp);
+void Sort(List<T>& list, Func<int (T const& a, T const& b)> const& comp) {
+	InternalSortImpl<T>::Sort(list, comp);
 }

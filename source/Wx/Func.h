@@ -10,7 +10,7 @@ template <typename R, typename... Args>
 class Func<R (Args...)> {
 private:
 	struct IFuncObject: RefObject {
-		virtual R invoke(Args&&... args) = 0;
+		virtual R Invoke(Args&&... args) = 0;
 	};
 
 	template <typename O>
@@ -19,7 +19,7 @@ private:
 
 		FuncObject(O const& o) : object(o) {}
 
-		R invoke(Args&&... args) override {
+		R Invoke(Args&&... args) override {
 			return object(std::forward<Args>(args)...);
 		}
 	};
@@ -33,15 +33,15 @@ public:
 	}
 
 	R operator()(Args&&... args) const {
-		return _object->invoke(std::forward<Args>(args)...);
+		return _object->Invoke(std::forward<Args>(args)...);
 	}
 
 	explicit operator bool() const {
 		return _object;
 	}
 
-	IFuncObject* const& ptr() const {
-		return _object.ptr();
+	IFuncObject* const& Ptr() const {
+		return _object.Ptr();
 	}
 
 private:

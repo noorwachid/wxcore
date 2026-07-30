@@ -35,7 +35,7 @@ public:
 	Optional& operator=(const Optional& other) {
 		if (this == &other)
 			return *this;
-		_delete();
+		Delete();
 		_isNull = other._isNull;
 		if (!_isNull) {
 			new (&_value) T(other._value);
@@ -46,7 +46,7 @@ public:
 	Optional& operator=(Optional&& other) {
 		if (this == &other)
 			return *this;
-		_delete();
+		Delete();
 		_isNull = other._isNull;
 		if (!_isNull) {
 			new (&_value) T(static_cast<T&&>(other._value));
@@ -55,25 +55,25 @@ public:
 	}
 
 	~Optional() {
-		_delete();
+		Delete();
 	}
 
-	T const& get() const {
+	T const& Get() const {
 		ASSERT(!_isNull, "accessing invalid state");
 		return _value;
 	}
 
-	T& get() {
+	T& Get() {
 		ASSERT(!_isNull, "accessing invalid state");
 		return _value;
 	}
 
-	bool isNull() const {
+	bool IsNull() const {
 		return _isNull;
 	}
 
 private:
-	void _delete() {
+	void Delete() {
 		if (!_isNull) {
 			_value.~T();
 		}

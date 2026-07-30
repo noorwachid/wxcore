@@ -33,16 +33,16 @@ public:
 			_currentIndex = _value.firstIndex;
 		}
 
-		Entry const& get() const {
+		Entry const& Get() const {
 			Bucket* bucket = _value.buckets + _currentIndex;
 			return bucket->entry;
 		}
 
-		bool hasNext() const {
+		bool HasNext() const {
 			return _currentIndex != -1;
 		}
 
-		void next() {
+		void Next() {
 			_currentIndex = _value.buckets[_currentIndex].nextIndex;
 		}
 
@@ -91,39 +91,39 @@ public:
 		return *Query(key);
 	}
 
-	bool has(K const& key) const {
+	bool Has(K const& key) const {
 		return Query(key) != nullptr;
 	}
 
-	void set(K const& key, V const& value) {
+	void Set(K const& key, V const& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+			Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 		}
 		StoreStorage(&_storage, key, value);
 	}
 
-	void set(K const& key, V&& value) {
+	void Set(K const& key, V&& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+			Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 		}
 		StoreStorage(&_storage, key, static_cast<V&&>(value));
 	}
 
-	V& setGet(K const& key, V const& value) {
+	V& SetGet(K const& key, V const& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+			Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 		}
 		return *StoreStorage(&_storage, key, value);
 	}
 
-	V& setGet(K const& key, V&& value) {
+	V& SetGet(K const& key, V&& value) {
 		if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-			reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+			Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 		}
 		return *StoreStorage(&_storage, key, static_cast<V&&>(value));
 	}
 
-	void clear() {
+	void Clear() {
 		if (_storage.buckets == nullptr) return;
 		for (int i = 0; i < _storage.capacity; i++) {
 			Bucket& bucket = _storage.buckets[i];
@@ -138,44 +138,44 @@ public:
 
 	}
 
-	void reserve(int capacity) {
+	void Reserve(int capacity) {
 		if (capacity <= _storage.capacity) return;
 		Storage newStorage = CopyStorage(capacity, &_storage);
 		DeleteStorage(&_storage);
 		_storage = newStorage;
 	}
 
-	int getCapacity() const {
+	int GetCapacity() const {
 		return _storage.capacity;
 	}
 
-	int count() const {
+	int Count() const {
 		return _storage.count;
 	}
 
-	bool isEmpty() const {
+	bool IsEmpty() const {
 		return _storage.count == 0;
 	}
 
-	Iterator iterate() const {
+	Iterator Iterate() const {
 		return Iterator(_storage);
 	}
 
-	V& get(K const& key) {
+	V& Get(K const& key) {
 		return *Query(key);
 	}
 
-	V const& get(K const& key) const {
+	V const& Get(K const& key) const {
 		return *Query(key);
 	}
 
-	V* getOrNull(K const& key) const {
+	V* GetOrNull(K const& key) const {
 		return Query(key);
 	}
 
 private:
 	V* Query(K const& key) const {
-		int index = getHash(key) & (_storage.capacity - 1);
+		int index = GetHash(key) & (_storage.capacity - 1);
 
 		for (int probeDistance = 0; probeDistance < _storage.capacity; probeDistance++) {
 			int current = index + probeDistance;
@@ -245,7 +245,7 @@ private:
 	}
 
 	V* StoreStorage(Storage* storage, K const& key, V const& value) {
-		int index = getHash(key) & (storage->capacity - 1);
+		int index = GetHash(key) & (storage->capacity - 1);
 		for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
 			int currentIndex = index + probeDistance;
 			if (currentIndex >= storage->capacity) {
@@ -281,7 +281,7 @@ private:
 	}
 
 	V* StoreStorage(Storage* storage, K const& key, V&& value) {
-		int index = getHash(key) & (storage->capacity - 1);
+		int index = GetHash(key) & (storage->capacity - 1);
 		for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
 			int currentIndex = index + probeDistance;
 			if (currentIndex >= storage->capacity) {

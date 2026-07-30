@@ -12,15 +12,15 @@ public:
 	Span(int count, T const* pointer): _count{count}, _items{pointer} {
 	}
 
-	bool isEmpty() const {
+	bool IsEmpty() const {
 		return _count == 0;
 	}
 
-	int count() const {
+	int Count() const {
 		return _count;
 	}
 
-	T const* ptr() const {
+	T const* Ptr() const {
 		return _items;
 	}
 
@@ -29,7 +29,7 @@ public:
 		return _items[index];
 	}
 
-	Span slice(int offset, int count = -1) const {
+	Span Slice(int offset, int count = -1) const {
 		if (count == -1) {
 			count = _count - offset;
 		}
@@ -38,8 +38,8 @@ public:
 	}
 
 	friend bool operator==(Span a, Span b) {
-		if (a.count() != b.count()) return false;
-		for (int i = 0; i < a.count(); i++) {
+		if (a.Count() != b.Count()) return false;
+		for (int i = 0; i < a.Count(); i++) {
 			if (a._items[i] != b._items[i]) return false;
 		}
 		return true;
@@ -49,11 +49,11 @@ public:
 		return !(a == b);
 	}
 
-	T const& getFirst() const {
+	T const& GetFirst() const {
 		return _items[0];
 	}
 
-	T const& getLast() const {
+	T const& GetLast() const {
 		return _items[_count - 1];
 	}
 

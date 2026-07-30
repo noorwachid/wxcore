@@ -31,69 +31,69 @@ public:
 
 	Byte& operator[](int index);
 
-	void append(Byte item);
+	void Append(Byte item);
 
-	void append(char const* cliteral);
+	void Append(char const* cliteral);
 
-	void append(String const& other);
+	void Append(String const& other);
 
-	void append(int count, Byte const* items);
+	void Append(int count, Byte const* items);
 
-	void reserve(int capacity);
+	void Reserve(int capacity);
 
-	int getCapacity() const;
+	int GetCapacity() const;
 
-	int count() const;
+	int Count() const;
 
-	bool isEmpty() const;
+	bool IsEmpty() const;
 
-	bool startsWith(String const& prefix, bool ignoreCase = false) const;
+	bool StartsWith(String const& prefix, bool ignoreCase = false) const;
 
-	bool startsWith(char const* prefix, bool ignoreCase = false) const;
+	bool StartsWith(char const* prefix, bool ignoreCase = false) const;
 
-	bool startsWithEx(int count, Byte const* items, bool ignoreCase) const;
+	bool StartsWithEx(int count, Byte const* items, bool ignoreCase) const;
 
-	bool endsWith(char const* suffix, bool ignoreCase = false) const;
+	bool EndsWith(char const* suffix, bool ignoreCase = false) const;
 
-	bool endsWith(String const& suffix, bool ignoreCase = false) const;
+	bool EndsWith(String const& suffix, bool ignoreCase = false) const;
 
-	bool endsWithEx(int count, Byte const* items, bool ignoreCase) const;
+	bool EndsWithEx(int count, Byte const* items, bool ignoreCase) const;
 
-	bool contains(String const& query, bool ignoreCase = false) const;
+	bool Contains(String const& query, bool ignoreCase = false) const;
 
-	bool contains(char const* query, bool ignoreCase = false) const;
+	bool Contains(char const* query, bool ignoreCase = false) const;
 
-	bool containsEx(int count, Byte const* items, bool ignoreCase) const;
+	bool ContainsEx(int count, Byte const* items, bool ignoreCase) const;
 
-	bool equals(String const& query, bool ignoreCase = false) const;
+	bool Equals(String const& query, bool ignoreCase = false) const;
 
-	bool equals(char const* query, bool ignoreCase = false) const;
+	bool Equals(char const* query, bool ignoreCase = false) const;
 
-	bool equalsEx(int count, Byte const* items, bool ignoreCase) const;
+	bool EqualsEx(int count, Byte const* items, bool ignoreCase) const;
 
-	int compare(String const& other) const;
+	int Compare(String const& other) const;
 
-	Byte* ptr() const;
+	Byte* Ptr() const;
 
-	char const* cptr() const;
+	char const* CPtr() const;
 
-	static int ccount(char const* cliteral);
+	static int CCount(char const* cliteral);
 
-	Span<Byte> toSpan() const {
-		return Span<Byte>(count(), ptr());
+	Span<Byte> ToSpan() const {
+		return Span<Byte>(Count(), Ptr());
 	}
 
 private:
 
-	bool _isSmall() const;
+	bool IsSmall() const;
 
-	Uint64 _payload() const;
+	Uint64 GetPayload() const;
 
-	void _copy(int count, Byte const* items);
+	void Copy(int count, Byte const* items);
 
-	void _move(String&& other);
+	void Move(String&& other);
 
-	void _delete();
+	void Delete();
 
 private:
 	static constexpr int _embeddedCapacity = 15;
@@ -107,6 +107,6 @@ private:
 	};
 };
 
-Uint32 getHash(char const* value);
+Uint32 GetHash(char const* value);
 
-Uint32 getHash(String const& value);
+Uint32 GetHash(String const& value);

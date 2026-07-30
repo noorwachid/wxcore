@@ -39,7 +39,7 @@ public:
 
 	template <typename D>
 	Ref(Ref<D> const& derivedOther) {
-		Retain(derivedOther.ptr());
+		Retain(derivedOther.Ptr());
 	}
 
 	~Ref() {
@@ -70,9 +70,9 @@ public:
 
 	template <typename D>
 	void operator=(Ref<D> const& derivedOther) {
-		if (_ptr == derivedOther.ptr()) return;
+		if (_ptr == derivedOther.Ptr()) return;
 		Release();
-		Retain(derivedOther.ptr());
+		Retain(derivedOther.Ptr());
 	}
 
 	T* operator->() const {
@@ -83,7 +83,7 @@ public:
 		return *_ptr;
 	}
 
-	T* ptr() const {
+	T* Ptr() const {
 		return _ptr;
 	}
 

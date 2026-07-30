@@ -1,7 +1,7 @@
 #include "Wx/UTF8.h"
 
 namespace UTF8 {
-	String expand(Uint32 codepoint) {
+	String Expand(Uint32 codepoint) {
 		Byte bytes[4];
 
 		if (codepoint <= 0x7F) {
@@ -31,7 +31,7 @@ namespace UTF8 {
 		return String();
 	}
 
-	Uint32 collapseEx(int count, Byte const* items, int index) {
+	Uint32 CollapseEx(int count, Byte const* items, int index) {
 		if ((items[index] & 0b10000000) == 0b00000000) {
 			// Single-bytes
 			return items[index];
@@ -49,7 +49,7 @@ namespace UTF8 {
 		return 0;
 	}
 
-	Uint32 collapseAdvanceEx(int count, Byte const* items, int& indexRef) {
+	Uint32 CollapseAdvanceEx(int count, Byte const* items, int& indexRef) {
 		int index = indexRef;
 		if ((items[index] & 0b10000000) == 0b00000000) {
 			// Single-bytes
@@ -73,11 +73,11 @@ namespace UTF8 {
 		return 0;
 	}
 
-	Uint32 collapse(String const& string, int index) {
-		return collapseEx(string.count(), string.ptr(), index);
+	Uint32 Collapse(String const& string, int index) {
+		return CollapseEx(string.Count(), string.Ptr(), index);
 	}
 
-	Uint32 collapseAdvance(String const& string, int& index) {
-		return collapseAdvanceEx(string.count(), string.ptr(), index);
+	Uint32 CollapseAdvance(String const& string, int& index) {
+		return CollapseAdvanceEx(string.Count(), string.Ptr(), index);
 	}
 }

@@ -3,27 +3,27 @@
 #include "Wx/String.h"
 #include "Wx/Numeric.h"
 
-Int64 stringToInt64(String const& str);
+Int64 StringToInt64(String const& str);
 
-Float64 stringToFloat64(String const& str);
+Float64 StringToFloat64(String const& str);
 
-String int64ToString(Int64 num);
+String Int64ToString(Int64 num);
 
-String float64ToString(Float64 num);
+String Float64ToString(Float64 num);
 
-String float64ToStringPrec(Float64 num, int prec);
+String Float64ToStringPrec(Float64 num, int prec);
 
 // lower level alternative
 
-Int64 stringToInt64Ex(int count, Byte const* ptr);
+Int64 StringToInt64Ex(int count, Byte const* ptr);
 
-Float64 stringToFloat64Ex(int count, Byte const* ptr);
-
-/** @return the count required to represent the number */
-int int64ToStringEx(Int64 num, int capacity, Byte* ptr);
+Float64 StringToFloat64Ex(int count, Byte const* ptr);
 
 /** @return the count required to represent the number */
-int float64ToStringEx(Float64 num, int capacity, Byte* ptr);
+int Int64ToStringEx(Int64 num, int capacity, Byte* ptr);
 
 /** @return the count required to represent the number */
-int float64ToStringPrecEx(Float64 num, int capacity, Byte* ptr, int prec);
+int Float64ToStringEx(Float64 num, int capacity, Byte* ptr);
+
+/** @return the count required to represent the number */
+int Float64ToStringPrecEx(Float64 num, int capacity, Byte* ptr, int prec);

@@ -15,47 +15,47 @@ String::String() {
 }
 
 String::String(char const* cliteral) {
-	_copy(ccount(cliteral), (Byte const*) cliteral);
+	Copy(CCount(cliteral), (Byte const*) cliteral);
 }
 
 String::String(int count, Byte const* items) {
-	_copy(count, items);
+	Copy(count, items);
 }
 
 String::String(String const& other) {
-	_copy(other.count(), other.ptr());
+	Copy(other.Count(), other.Ptr());
 }
 
 String::String(String&& other) {
-	_move(static_cast<String&&>(other));
+	Move(static_cast<String&&>(other));
 }
 
 String::~String() {
-	_delete();
+	Delete();
 }
 
 void String::operator=(char const* cliteral) {
-	_delete();
-	_copy(ccount(cliteral), (Byte const*) cliteral);
+	Delete();
+	Copy(CCount(cliteral), (Byte const*) cliteral);
 }
 
 void String::operator=(String const& other) {
 	if (this == &other) return;
-	_delete();
-	_copy(other.count(), other.ptr());
+	Delete();
+	Copy(other.Count(), other.Ptr());
 }
 
 void String::operator=(String&& other) {
 	if (this == &other) return;
-	_delete();
-	_move(static_cast<String&&>(other));
+	Delete();
+	Move(static_cast<String&&>(other));
 }
 
 bool operator==(String const& a, String const& b) {
-	if (a.count() != b.count()) return false;
-	Byte const* aptr = a.ptr();
-	Byte const* bptr = b.ptr();
-	for (int i = 0; i < a.count(); i++) {
+	if (a.Count() != b.Count()) return false;
+	Byte const* aptr = a.Ptr();
+	Byte const* bptr = b.Ptr();
+	for (int i = 0; i < a.Count(); i++) {
 		if (aptr[i] != bptr[i]) return false;
 	}
 	return true;
@@ -66,46 +66,46 @@ bool operator!=(String const& a, String const& b) {
 }
 
 Byte String::operator[](int index) const {
-	BOUNDS_CHECK(index, count());
-	return ptr()[index];
+	BOUNDS_CHECK(index, Count());
+	return Ptr()[index];
 }
 
 Byte& String::operator[](int index) {
-	BOUNDS_CHECK(index, count());
-	return ptr()[index];
+	BOUNDS_CHECK(index, Count());
+	return Ptr()[index];
 }
 
-void String::append(char const* cliteral) {
-	append(ccount(cliteral), (Byte const*) cliteral);
+void String::Append(char const* cliteral) {
+	Append(CCount(cliteral), (Byte const*) cliteral);
 }
 
-void String::append(String const& other) {
-	append(other.count(), other.ptr());
+void String::Append(String const& other) {
+	Append(other.Count(), other.Ptr());
 }
 
-void String::append(int cnt, Byte const* items) {
-	int oldCnt = count();
-	int oldCap = getCapacity();
+void String::Append(int cnt, Byte const* items) {
+	int oldCnt = Count();
+	int oldCap = GetCapacity();
 	int fit = oldCnt + cnt;
 	if (fit > oldCap) {
-		reserve(fit > oldCap * 2 ? fit : oldCap * 2);
+		Reserve(fit > oldCap * 2 ? fit : oldCap * 2);
 	}
-	if (_isSmall()) {
+	if (IsSmall()) {
 		memcpy(_embedded + oldCnt, items, cnt);
 		_tag += cnt;
 		_embedded[_tag] = 0;
 	} else {
-		Byte* ptr = (Byte*)(uintptr_t) _payload();
+		Byte* ptr = (Byte*)(uintptr_t) GetPayload();
 		memcpy(ptr + oldCnt, items, cnt);
 		_heap.count += cnt;
 		ptr[_heap.count] = 0;
 	}
 }
 
-void String::reserve(int capacity) {
-	if (_isSmall()) {
+void String::Reserve(int capacity) {
+	if (IsSmall()) {
 		if (_embeddedCapacity > capacity) return;
-		int oldCount = _payload();
+		int oldCount = GetPayload();
 		Byte* newItems = (Byte*) ::operator new(sizeof(Byte) * (capacity + 1));
 		if (oldCount) {
 			memcpy(newItems, _embedded, oldCount);
@@ -118,7 +118,7 @@ void String::reserve(int capacity) {
 
 	if (_heap.capacity > capacity) return;
 	int oldCount = _heap.count;
-	Byte* oldItems = (Byte*)(uintptr_t) _payload();
+	Byte* oldItems = (Byte*)(uintptr_t) GetPayload();
 	Byte* newItems = (Byte*) ::operator new(sizeof(Byte) * (capacity + 1));
 	if (oldCount) {
 		memcpy(newItems, oldItems, oldCount);
@@ -129,64 +129,64 @@ void String::reserve(int capacity) {
 	_heap.count = oldCount;
 }
 
-int String::getCapacity() const {
-	return _isSmall() ? _embeddedCapacity : _heap.capacity;
+int String::GetCapacity() const {
+	return IsSmall() ? _embeddedCapacity : _heap.capacity;
 }
 
-int String::count() const {
-	return _isSmall() ? _payload() : _heap.count;
+int String::Count() const {
+	return IsSmall() ? GetPayload() : _heap.count;
 }
 
-bool String::isEmpty() const {
-	return count() == 0;
+bool String::IsEmpty() const {
+	return Count() == 0;
 }
 
-bool String::startsWith(String const& prefix, bool ignoreCase) const {
-	return startsWithEx(prefix.count(), prefix.ptr(), ignoreCase);
+bool String::StartsWith(String const& prefix, bool ignoreCase) const {
+	return StartsWithEx(prefix.Count(), prefix.Ptr(), ignoreCase);
 }
 
-bool String::startsWith(char const* prefix, bool ignoreCase) const {
-	return startsWithEx(strlen(prefix), (Byte const*) prefix, ignoreCase);
+bool String::StartsWith(char const* prefix, bool ignoreCase) const {
+	return StartsWithEx(strlen(prefix), (Byte const*) prefix, ignoreCase);
 }
 
-bool String::startsWithEx(int itemsCount, Byte const* items, bool ignoreCase) const {
-	if (itemsCount > count()) return false;
-	Byte const* sPtr = ptr();
+bool String::StartsWithEx(int itemsCount, Byte const* items, bool ignoreCase) const {
+	if (itemsCount > Count()) return false;
+	Byte const* sPtr = Ptr();
 	for (int i = 0; i < itemsCount; i++) {
 		if (Norm(sPtr[i], ignoreCase) != Norm(items[i], ignoreCase)) return false;
 	}
 	return true;
 }
 
-bool String::endsWith(char const* suffix, bool ignoreCase) const {
-	return endsWithEx(strlen(suffix), (Byte const*) suffix, ignoreCase);
+bool String::EndsWith(char const* suffix, bool ignoreCase) const {
+	return EndsWithEx(strlen(suffix), (Byte const*) suffix, ignoreCase);
 }
 
-bool String::endsWith(String const& suffix, bool ignoreCase) const {
-	return endsWithEx(suffix.count(), suffix.ptr(), ignoreCase);
+bool String::EndsWith(String const& suffix, bool ignoreCase) const {
+	return EndsWithEx(suffix.Count(), suffix.Ptr(), ignoreCase);
 }
 
-bool String::endsWithEx(int itemsCount, Byte const* items, bool ignoreCase) const {
-	int sCount = count();
+bool String::EndsWithEx(int itemsCount, Byte const* items, bool ignoreCase) const {
+	int sCount = Count();
 	if (itemsCount > sCount) return false;
 	int offset = sCount - itemsCount;
-	Byte const* sPtr = ptr();
+	Byte const* sPtr = Ptr();
 	for (int i = 0; i < itemsCount; i++) {
 		if (Norm(sPtr[offset + i], ignoreCase) != Norm(items[i], ignoreCase)) return false;
 	}
 	return true;
 }
 
-bool String::contains(String const& other, bool ignoreCase) const {
-	return containsEx(other.count(), other.ptr(), ignoreCase);
+bool String::Contains(String const& other, bool ignoreCase) const {
+	return ContainsEx(other.Count(), other.Ptr(), ignoreCase);
 }
 
-bool String::contains(char const* other, bool ignoreCase) const {
-	return containsEx(strlen(other), (Byte const*)other, ignoreCase);
+bool String::Contains(char const* other, bool ignoreCase) const {
+	return ContainsEx(strlen(other), (Byte const*)other, ignoreCase);
 }
 
-bool String::containsEx(int patternCount, Byte const* pattern, bool ignoreCase) const {
-	const int textCount = count();
+bool String::ContainsEx(int patternCount, Byte const* pattern, bool ignoreCase) const {
+	const int textCount = Count();
 
 	if (patternCount == 0)
 		return true;
@@ -233,17 +233,17 @@ bool String::containsEx(int patternCount, Byte const* pattern, bool ignoreCase) 
 	return false;
 }
 
-bool String::equals(String const& query, bool ignoreCase) const {
-	return equalsEx(query.count(), query.ptr(), ignoreCase);
+bool String::Equals(String const& query, bool ignoreCase) const {
+	return EqualsEx(query.Count(), query.Ptr(), ignoreCase);
 }
 
-bool String::equals(char const* query, bool ignoreCase) const {
-	return equalsEx(strlen(query), (Byte const*) query, ignoreCase);
+bool String::Equals(char const* query, bool ignoreCase) const {
+	return EqualsEx(strlen(query), (Byte const*) query, ignoreCase);
 }
 
-bool String::equalsEx(int itemsCount, Byte const* items, bool ignoreCase) const {
-	if (count() != itemsCount) return false;
-	Byte const* aptr = ptr();
+bool String::EqualsEx(int itemsCount, Byte const* items, bool ignoreCase) const {
+	if (Count() != itemsCount) return false;
+	Byte const* aptr = Ptr();
 	Byte const* bptr = items;
 	for (int i = 0; i < itemsCount; i++) {
 		if (Norm(aptr[i], ignoreCase) != Norm(bptr[i], ignoreCase)) return false;
@@ -251,8 +251,8 @@ bool String::equalsEx(int itemsCount, Byte const* items, bool ignoreCase) const 
 	return true;
 }
 
-int String::compare(String const& other) const {
-	int minCount = count() < other.count() ? count() : other.count();
+int String::Compare(String const& other) const {
+	int minCount = Count() < other.Count() ? Count() : other.Count();
 
 	for (int i = 0; i < minCount; ++i) {
 		if ((*this)[i] < other[i])
@@ -262,38 +262,38 @@ int String::compare(String const& other) const {
 			return 1;
 	}
 
-	if (count() < other.count())
+	if (Count() < other.Count())
 		return -1;
 
-	if (count() > other.count())
+	if (Count() > other.Count())
 		return 1;
 
 	return 0;
 }
 
-Byte* String::ptr() const {
-	return _isSmall() ? (Byte*)_embedded : (Byte*)(uintptr_t) _payload();
+Byte* String::Ptr() const {
+	return IsSmall() ? (Byte*)_embedded : (Byte*)(uintptr_t) GetPayload();
 }
 
-char const* String::cptr() const {
-	return (char const*) ptr();
+char const* String::CPtr() const {
+	return (char const*) Ptr();
 }
 
-int String::ccount(char const* cliteral) {
+int String::CCount(char const* cliteral) {
 	char const* it = cliteral;
 	while (*it) it++;
 	return it - cliteral;
 }
 
-bool String::_isSmall() const {
+bool String::IsSmall() const {
 	return (_tag & tagMask) == 0;
 }
 
-Uint64 String::_payload() const {
+Uint64 String::GetPayload() const {
 	return _tag & payloadMask;
 }
 
-void String::_copy(int count, Byte const* items) {
+void String::Copy(int count, Byte const* items) {
 	if (_embeddedCapacity > count) {
 		_tag = payloadMask & count;
 		memcpy(_embedded, items, count);
@@ -308,16 +308,16 @@ void String::_copy(int count, Byte const* items) {
 	_heap.capacity = count;
 }
 
-void String::_move(String&& other) {
+void String::Move(String&& other) {
 	_tag = other._tag;
 	memcpy(_embedded, other._embedded, sizeof(_embedded));
 	other._tag = 0;
 	other._embedded[0] = 0;
 }
 
-void String::_delete() {
-	Uint64 payload = _payload();
-	if (!_isSmall() && payload != 0) {
+void String::Delete() {
+	Uint64 payload = GetPayload();
+	if (!IsSmall() && payload != 0) {
 		::operator delete((void*)(uintptr_t)payload);
 		_tag = 0;
 		_embedded[0] = 0;
@@ -333,9 +333,9 @@ Uint32 hashEx(int count, Byte const* ptr) {
 	return hash;
 }
 
-Uint32 getHash(String const& value) {
-	Byte const* ptr = value.ptr();
-	int count = value.count();
+Uint32 GetHash(String const& value) {
+	Byte const* ptr = value.Ptr();
+	int count = value.Count();
 	Uint32 hash = 2166136261u; // FNV offset basis
 	for (int i = 0; i < count; ++i) {
 		hash ^= ptr[i];
@@ -344,7 +344,7 @@ Uint32 getHash(String const& value) {
 	return hash;
 }
 
-Uint32 getHash(char const* cliteral) {
+Uint32 GetHash(char const* cliteral) {
 	Uint32 hash = 2166136261u; // FNV offset basis
 	while (*cliteral) {
 		hash ^= *cliteral;
