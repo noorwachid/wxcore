@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Wx/Assert.h"
+#include "Wx/Span.h"
 #include <cstring>
 #include <new>
 
@@ -202,6 +203,10 @@ public:
 
 	T& GetLast() {
 		return _items[_count - 1];
+	}
+
+	Span<T> ToSpan() {
+		return Span<T>(_count, _items);
 	}
 
 	T const& operator[](int index) const {
