@@ -1,9 +1,9 @@
 #pragma once
 
-#include "Wx/String.h"
-#include "Wx/Numeric.h"
+#include "WxCore/String.h"
+#include "WxCore/Numeric.h"
 
-namespace UTF8 {
+namespace Wx::UTF8 {
 	String Expand(Uint32 codepoint);
 
 	Uint32 CollapseEx(int count, Byte const* items, int index = 0);

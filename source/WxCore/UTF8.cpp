@@ -1,6 +1,6 @@
-#include "Wx/UTF8.h"
+#include "WxCore/UTF8.h"
 
-namespace UTF8 {
+namespace Wx::UTF8 {
 	String Expand(Uint32 codepoint) {
 		Byte bytes[4];
 
