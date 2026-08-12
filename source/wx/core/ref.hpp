@@ -3,20 +3,20 @@
 #include <atomic>
 #include <type_traits>
 
-namespace Wx {
+namespace wx {
 	class RefObject {
 	public:
 		virtual ~RefObject() = default;
 
-		int CountRef() const {
+		int countRef() const {
 			return _refCount.load(std::memory_order_acquire);
 		}
 
-		void AddRef() const {
+		void addRef() const {
 			_refCount.fetch_add(1, std::memory_order_relaxed);
 		}
 
-		int RemoveRef() const {
+		int removeRef() const {
 			return _refCount.fetch_sub(1, std::memory_order_acq_rel);
 		}
 
@@ -35,22 +35,22 @@ namespace Wx {
 		}
 
 		Ref(Ref const& other) {
-			Retain(other._ptr);
+			_retain(other._ptr);
 		}
 
 		template <typename D>
 		Ref(Ref<D> const& derivedOther) {
-			Retain(derivedOther.Ptr());
+			_retain(derivedOther.ptr());
 		}
 
 		~Ref() {
-			Release();
+			_release();
 		}
 
 		void operator=(Ref const& other) {
 			if (_ptr == other._ptr) return;
-			Release();
-			Retain(other._ptr);
+			_release();
+			_retain(other._ptr);
 		}
 
 		friend bool operator==(Ref const& a, Ref const& b) {
@@ -71,9 +71,9 @@ namespace Wx {
 
 		template <typename D>
 		void operator=(Ref<D> const& derivedOther) {
-			if (_ptr == derivedOther.Ptr()) return;
-			Release();
-			Retain(derivedOther.Ptr());
+			if (_ptr == derivedOther.ptr()) return;
+			_release();
+			_retain(derivedOther.ptr());
 		}
 
 		T* operator->() const {
@@ -93,15 +93,15 @@ namespace Wx {
 		}
 
 	private:
-		void Retain(T* ptr) {
+		void _retain(T* ptr) {
 			_ptr = ptr;
 			if (_ptr == nullptr) return;
-			_ptr->AddRef();
+			_ptr->addRef();
 		}
 
-		void Release() {
+		void _release() {
 			if (_ptr == nullptr) return;
-			if (_ptr->RemoveRef() == 1) {
+			if (_ptr->removeRef() == 1) {
 				delete _ptr;
 				_ptr = nullptr;
 			}

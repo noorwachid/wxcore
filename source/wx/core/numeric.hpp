@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace Wx {
+namespace wx {
 	using Byte = uint8_t;
 
 	using Int8 = int8_t;

@@ -1,10 +1,10 @@
 #pragma once
 
-#include "WxCore/Hash.h"
+#include "wx/core/hash.hpp"
 #include <cassert>
 #include <new>
 
-namespace Wx {
+namespace wx {
 	template <typename K, typename  V>
 	class HashTable {
 	public:
@@ -34,16 +34,16 @@ namespace Wx {
 				_currentIndex = _value.firstIndex;
 			}
 
-			Entry const& Get() const {
+			Entry const& get() const {
 				Bucket* bucket = _value.buckets + _currentIndex;
 				return bucket->entry;
 			}
 
-			bool HasNext() const {
+			bool hasNext() const {
 				return _currentIndex != -1;
 			}
 
-			void Next() {
+			void next() {
 				_currentIndex = _value.buckets[_currentIndex].nextIndex;
 			}
 
@@ -61,70 +61,70 @@ namespace Wx {
 		}
 
 		HashTable(HashTable const& other) {
-			_storage = CopyStorage(other._storage.capacity, &other._storage);
+			_storage = _copyStorage(other._storage.capacity, &other._storage);
 		}
 
 		HashTable(HashTable&& other) {
-			_storage = MoveStorage(&other._storage);
+			_storage = _moveStorage(&other._storage);
 		}
 
 		~HashTable() {
-			DeleteStorage(&_storage);
+			_deleteStorage(&_storage);
 		}
 
 		void operator=(HashTable const& other) {
 			if (_storage.buckets == other._storage.buckets) return;
-			DeleteStorage(&_storage);
-			_storage = CopyStorage(other._storage.capacity, &other._storage);
+			_deleteStorage(&_storage);
+			_storage = _copyStorage(other._storage.capacity, &other._storage);
 		}
 
 		void operator=(HashTable&& other) {
 			if (_storage.buckets == other._storage.buckets) return;
-			DeleteStorage(&_storage);
-			_storage = MoveStorage(&other._storage);
+			_deleteStorage(&_storage);
+			_storage = _moveStorage(&other._storage);
 		}
 
 		V const& operator[](K const& key) const {
-			return *Query(key);
+			return *_query(key);
 		}
 
 		V& operator[](K const& key) {
-			return *Query(key);
+			return *_query(key);
 		}
 
-		bool Has(K const& key) const {
-			return Query(key) != nullptr;
+		bool has(K const& key) const {
+			return _query(key) != nullptr;
 		}
 
-		void Set(K const& key, V const& value) {
+		void set(K const& key, V const& value) {
 			if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-				Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+				reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 			}
-			StoreStorage(&_storage, key, value);
+			_storeStorage(&_storage, key, value);
 		}
 
-		void Set(K const& key, V&& value) {
+		void set(K const& key, V&& value) {
 			if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-				Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+				reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 			}
-			StoreStorage(&_storage, key, static_cast<V&&>(value));
+			_storeStorage(&_storage, key, static_cast<V&&>(value));
 		}
 
-		V& SetGet(K const& key, V const& value) {
+		V& setGet(K const& key, V const& value) {
 			if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-				Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+				reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 			}
-			return *StoreStorage(&_storage, key, value);
+			return *_storeStorage(&_storage, key, value);
 		}
 
-		V& SetGet(K const& key, V&& value) {
+		V& setGet(K const& key, V&& value) {
 			if (_storage.count + 1 > int(_growthFactor * _storage.capacity)) {
-				Reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
+				reserve(_storage.capacity == 0 ? _initialCapacity : _storage.capacity * _capacityMultiplier);
 			}
-			return *StoreStorage(&_storage, key, static_cast<V&&>(value));
+			return *_storeStorage(&_storage, key, static_cast<V&&>(value));
 		}
 
-		void Clear() {
+		void clear() {
 			if (_storage.buckets == nullptr) return;
 			for (int i = 0; i < _storage.capacity; i++) {
 				Bucket& bucket = _storage.buckets[i];
@@ -139,44 +139,44 @@ namespace Wx {
 
 		}
 
-		void Reserve(int capacity) {
+		void reserve(int capacity) {
 			if (capacity <= _storage.capacity) return;
-			Storage newStorage = CopyStorage(capacity, &_storage);
-			DeleteStorage(&_storage);
+			Storage newStorage = _copyStorage(capacity, &_storage);
+			_deleteStorage(&_storage);
 			_storage = newStorage;
 		}
 
-		int GetCapacity() const {
+		int getCapacity() const {
 			return _storage.capacity;
 		}
 
-		int Count() const {
+		int count() const {
 			return _storage.count;
 		}
 
-		bool IsEmpty() const {
+		bool isEmpty() const {
 			return _storage.count == 0;
 		}
 
-		Iterator Iterate() const {
+		Iterator iterate() const {
 			return Iterator(_storage);
 		}
 
-		V& Get(K const& key) {
-			return *Query(key);
+		V& get(K const& key) {
+			return *_query(key);
 		}
 
-		V const& Get(K const& key) const {
-			return *Query(key);
+		V const& get(K const& key) const {
+			return *_query(key);
 		}
 
-		V* GetOrNull(K const& key) const {
-			return Query(key);
+		V* getOrNull(K const& key) const {
+			return _query(key);
 		}
 
 	private:
-		V* Query(K const& key) const {
-			int index = GetHash(key) & (_storage.capacity - 1);
+		V* _query(K const& key) const {
+			int index = getHash(key) & (_storage.capacity - 1);
 
 			for (int probeDistance = 0; probeDistance < _storage.capacity; probeDistance++) {
 				int current = index + probeDistance;
@@ -190,7 +190,7 @@ namespace Wx {
 			return nullptr;
 		}
 
-		Storage CopyStorage(int capacity, Storage const* oldStorage) {
+		Storage _copyStorage(int capacity, Storage const* oldStorage) {
 			Storage newStorage;
 			Bucket* newBuckets = (Bucket*) ::operator new(capacity * sizeof(Bucket) * capacity);
 
@@ -211,14 +211,14 @@ namespace Wx {
 			int oldCurrentIndex = oldStorage->firstIndex;
 			while (oldCurrentIndex != -1) {
 				Bucket* oldBucket = oldStorage->buckets + oldCurrentIndex;
-				StoreStorage(&newStorage, oldBucket->entry.key, oldBucket->entry.value);
+				_storeStorage(&newStorage, oldBucket->entry.key, oldBucket->entry.value);
 				oldCurrentIndex = oldBucket->nextIndex;
 			}
 
 			return newStorage;
 		}
 
-		Storage MoveStorage(Storage* storage) {
+		Storage _moveStorage(Storage* storage) {
 			Storage moved = *storage;
 			storage->buckets = nullptr;
 			storage->capacity = 0;
@@ -228,7 +228,7 @@ namespace Wx {
 			return moved;
 		}
 
-		void DeleteStorage(Storage* storage) {
+		void _deleteStorage(Storage* storage) {
 			if (storage->buckets == nullptr) return;
 			for (int i = 0; i < storage->capacity; i++) {
 				Bucket& bucket = storage->buckets[i];
@@ -245,8 +245,8 @@ namespace Wx {
 			storage->lastIndex = -1;
 		}
 
-		V* StoreStorage(Storage* storage, K const& key, V const& value) {
-			int index = GetHash(key) & (storage->capacity - 1);
+		V* _storeStorage(Storage* storage, K const& key, V const& value) {
+			int index = getHash(key) & (storage->capacity - 1);
 			for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
 				int currentIndex = index + probeDistance;
 				if (currentIndex >= storage->capacity) {
@@ -281,8 +281,8 @@ namespace Wx {
 			return nullptr;
 		}
 
-		V* StoreStorage(Storage* storage, K const& key, V&& value) {
-			int index = GetHash(key) & (storage->capacity - 1);
+		V* _storeStorage(Storage* storage, K const& key, V&& value) {
+			int index = getHash(key) & (storage->capacity - 1);
 			for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
 				int currentIndex = index + probeDistance;
 				if (currentIndex >= storage->capacity) {

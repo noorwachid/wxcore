@@ -1,10 +1,12 @@
-#include "Wx/Func.h"
-#include "Wx/HashTable.h"
-#include "Wx/List.h"
-#include "Wx/Sort.h"
-#include "Wx/String.h"
-#include "Wx/Ref.h"
+#include "wx/core/func.hpp"
+#include "wx/core/hashtable.hpp"
+#include "wx/core/list.hpp"
+#include "wx/core/sort.hpp"
+#include "wx/core/string.hpp"
+#include "wx/core/ref.hpp"
 #include <cstdio>
+
+using namespace wx;
 
 struct Dummy: public RefObject {
 	Dummy() {
@@ -26,7 +28,7 @@ void run() {
 	messages.append("friend");
 
 	for (int i = 0; i < messages.count(); i++) {
-		printf("- %s\n", messages[i].c());
+		printf("- %s\n", messages[i].cptr());
 	}
 
 	HashTable<String, int> table;
@@ -36,7 +38,7 @@ void run() {
 	table.set("four", 4);
 
 	for (auto it = table.iterate(); it.hasNext(); it.next()) {
-		printf("%s: %d\n", it.get().key.c(), it.get().value);
+		printf("%s: %d\n", it.get().key.cptr(), it.get().value);
 	}
 
 	Ref<Dummy> dummy = new Dummy();
@@ -52,7 +54,7 @@ void run() {
 
 	sort<String>(messages, [](String const& a, String const& b) { return a.compare(b); });
 	for (int i = 0; i < messages.count(); i++) {
-		printf("- %s\n", messages[i].c());
+		printf("- %s\n", messages[i].cptr());
 	}
 }
 

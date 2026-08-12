@@ -1,11 +1,11 @@
-#include "WxCore/Hash.h"
+#include "wx/core/hash.hpp"
 
-namespace Wx {
-	Uint32 GetHash(Uint8 v) {
+namespace wx {
+	Uint32 getHash(Uint8 v) {
 		return v;
 	}
 
-	Uint32 GetHash(Uint16 v) {
+	Uint32 getHash(Uint16 v) {
 		Uint16 x = v;
 		x ^= x >> 7;
 		x *= 0x9E37; // golden ratio-ish constant
@@ -13,7 +13,7 @@ namespace Wx {
 		return x;
 	}
 
-	Uint32 GetHash(Uint32 v) {
+	Uint32 getHash(Uint32 v) {
 		 Uint32 h = v;
 
 		 h ^= h >> 16;
@@ -25,7 +25,7 @@ namespace Wx {
 		return h;
 	}
 
-	Uint32 CombineHash(Uint32 a, Uint32 b) {
+	Uint32 combineHash(Uint32 a, Uint32 b) {
 		Uint32 h = a ^ (b + 0x9e3779b9u + (a << 6) + (a >> 2));
 
 		h ^= h >> 16;
@@ -37,15 +37,15 @@ namespace Wx {
 		return h;
 	}
 
-	Uint32 GetHash(Int8 v) {
-		return GetHash((Uint8) v);
+	Uint32 getHash(Int8 v) {
+		return getHash((Uint8) v);
 	}
 
-	Uint32 GetHash(Int16 v) {
-		return GetHash((Uint16) v);
+	Uint32 getHash(Int16 v) {
+		return getHash((Uint16) v);
 	}
 
-	Uint32 GetHash(Int32 v) {
-		return GetHash((Uint32) v);
+	Uint32 getHash(Int32 v) {
+		return getHash((Uint32) v);
 	}
 }

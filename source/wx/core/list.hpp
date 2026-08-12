@@ -1,11 +1,11 @@
 #pragma once
 
-#include "WxCore/Assert.h"
-#include "WxCore/Span.h"
+#include "wx/core/assert.hpp"
+#include "wx/core/span.hpp"
 #include <cstring>
 #include <new>
 
-namespace Wx {
+namespace wx {
 	template <typename T>
 	class List {
 	public:
@@ -13,11 +13,11 @@ namespace Wx {
 		}
 
 		List(int count, T const* items) {
-			Init(count, items);
+			_init(count, items);
 		}
 
 		List(List const& copy) {
-			Init(copy._count, copy._items);
+			_init(copy._count, copy._items);
 		}
 
 		List(List&& copy) {
@@ -52,7 +52,7 @@ namespace Wx {
 			new (this) List(static_cast<List&&>(copy));
 		}
 
-		int Find(T const& item) {
+		int find(T const& item) {
 			for (int i = 0; i < _count; i++) {
 				if (_items[i] == item) {
 					return i;
@@ -61,32 +61,32 @@ namespace Wx {
 			return -1;
 		}
 
-		void Append(T const& item) {
-			EnsureFit(1);
+		void append(T const& item) {
+			_ensureFit(1);
 			new (_items + _count) T(item);
 			_count++;
 		}
 
-		void Append(T&& item) {
-			EnsureFit(1);
+		void append(T&& item) {
+			_ensureFit(1);
 			new (_items + _count) T(static_cast<T&&>(item));
 			_count++;
 		}
 
-		void AppendRange(List<T> const& list) {
-			AppendRangeEx(list.Count(), list.Ptr());
+		void appendRange(List<T> const& list) {
+			appendRangeEx(list.count(), list.ptr());
 		}
 
-		void AppendRangeEx(int count, T const* items) {
-			EnsureFit(count);
+		void appendRangeEx(int count, T const* items) {
+			_ensureFit(count);
 			for (int i = 0; i < count; i++) {
 				new (_items + _count + i) T(items[i]);
 			}
 			_count += count;
 		}
 
-		void Insert(int index, T const& item) {
-			EnsureFit(1);
+		void insert(int index, T const& item) {
+			_ensureFit(1);
 			memmove(
 				&_items[index + 1],
 				&_items[index],
@@ -96,8 +96,8 @@ namespace Wx {
 			_count++;
 		}
 
-		void Insert(int index, T&& item) {
-			EnsureFit(1);
+		void insert(int index, T&& item) {
+			_ensureFit(1);
 			memmove(
 				&_items[index + 1],
 				&_items[index],
@@ -107,12 +107,12 @@ namespace Wx {
 			_count++;
 		}
 
-		void InsertRange(int index, List<T> const& list) {
-			InsertRangeEx(index, list.Count(), list.Ptr());
+		void insertRange(int index, List<T> const& list) {
+			insertRangeEx(index, list.count(), list.ptr());
 		}
 
-		void InsertRangeEx(int index, int count, T const* items) {
-			EnsureFit(count);
+		void insertRangeEx(int index, int count, T const* items) {
+			_ensureFit(count);
 			memmove(
 				&_items[index + count],
 				&_items[index],
@@ -125,7 +125,7 @@ namespace Wx {
 		}
 
 
-		void Remove(int index) {
+		void remove(int index) {
 			// BOUNDS_CHECK(index, _count);
 			_items[index].~T();
 			memmove(
@@ -136,7 +136,7 @@ namespace Wx {
 			_count--;
 		}
 
-		void RemoveRange(int index, int count = -1) {
+		void removeRange(int index, int count = -1) {
 			// BOUNDS_CHECK(index, _count);
 			if (count == -1) {
 				count = _count - index;
@@ -152,22 +152,22 @@ namespace Wx {
 			_count -= count;
 		}
 
-		void RemoveFirst() {
-			Remove(0);
+		void removeFirst() {
+			remove(0);
 		}
 
-		void RemoveLast() {
-			Remove(Count() - 1);
+		void removeLast() {
+			remove(count() - 1);
 		}
 
-		void Clear() {
+		void clear() {
 			for (int i = 0; i < _count; i++) {
 				_items[i].~T();
 			}
 			_count = 0;
 		}
 
-		void Reserve(int capacity) {
+		void reserve(int capacity) {
 			if (capacity <= _capacity) return;
 			T* newItems = reinterpret_cast<T*>(::operator new(sizeof(T) * capacity));
 			if (_items) {
@@ -178,35 +178,35 @@ namespace Wx {
 			_capacity = capacity;
 		}
 
-		int Count() const {
+		int count() const {
 			return _count;
 		}
 
-		bool IsEmpty() const {
+		bool isEmpty() const {
 			return _count == 0;
 		}
 
-		T* const Ptr() const {
+		T* const ptr() const {
 			return _items;
 		}
 
-		T const& GetFirst() const {
+		T const& getFirst() const {
 			return _items[0];
 		}
 
-		T& GetFirst() {
+		T& getFirst() {
 			return _items[0];
 		}
 
-		T const& GetLast() const {
+		T const& getLast() const {
 			return _items[_count - 1];
 		}
 
-		T& GetLast() {
+		T& getLast() {
 			return _items[_count - 1];
 		}
 
-		Span<T> ToSpan() {
+		Span<T> toSpan() {
 			return Span<T>(_count, _items);
 		}
 
@@ -221,14 +221,14 @@ namespace Wx {
 		}
 
 	private:
-		void EnsureFit(int newItemCount) {
+		void _ensureFit(int newItemCount) {
 			int fit = _count + newItemCount;
 			if (fit > _capacity) {
-				Reserve(fit > _capacity * 2 ? fit : _capacity * 2);
+				reserve(fit > _capacity * 2 ? fit : _capacity * 2);
 			}
 		}
 
-		void Init(int count, T const* items) {
+		void _init(int count, T const* items) {
 			_items = (T*) ::operator new(sizeof(T) * count);
 			_count = count;
 			_capacity = count;

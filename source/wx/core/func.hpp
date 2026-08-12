@@ -1,9 +1,9 @@
 #pragma once
 
-#include "WxCore/Ref.h"
+#include "wx/core/ref.hpp"
 #include <utility>
 
-namespace Wx {
+namespace wx {
 	template <typename>
 	class Func;
 
@@ -11,7 +11,7 @@ namespace Wx {
 	class Func<R (Args...)> {
 	private:
 		struct IFuncObject: RefObject {
-			virtual R Invoke(Args&&... args) = 0;
+			virtual R invoke(Args&&... args) = 0;
 		};
 
 		template <typename O>
@@ -20,7 +20,7 @@ namespace Wx {
 
 			FuncObject(O const& o) : object(o) {}
 
-			R Invoke(Args&&... args) override {
+			R invoke(Args&&... args) override {
 				return object(std::forward<Args>(args)...);
 			}
 		};
@@ -34,15 +34,15 @@ namespace Wx {
 		}
 
 		R operator()(Args&&... args) const {
-			return _object->Invoke(std::forward<Args>(args)...);
+			return _object->invoke(std::forward<Args>(args)...);
 		}
 
 		explicit operator bool() const {
 			return _object;
 		}
 
-		IFuncObject* const& Ptr() const {
-			return _object.Ptr();
+		IFuncObject* const& ptr() const {
+			return _object.ptr();
 		}
 
 	private:
