@@ -84,7 +84,7 @@ namespace wx {
 			return *_ptr;
 		}
 
-		T* Ptr() const {
+		T* ptr() const {
 			return _ptr;
 		}
 
