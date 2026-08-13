@@ -324,7 +324,7 @@ namespace wx {
 		}
 	}
 
-	Uint32 hashEx(int count, Byte const* ptr) {
+	Uint32 getHash(int count, Byte const* ptr) {
 		Uint32 hash = 2166136261u; // FNV offset basis
 		for (int i = 0; i < count; ++i) {
 			hash ^= ptr[i];
@@ -334,14 +334,7 @@ namespace wx {
 	}
 
 	Uint32 getHash(String const& value) {
-		Byte const* ptr = value.ptr();
-		int count = value.count();
-		Uint32 hash = 2166136261u; // FNV offset basis
-		for (int i = 0; i < count; ++i) {
-			hash ^= ptr[i];
-			hash *= 16777619u; // FNV prime
-		}
-		return hash;
+		return getHash(value.count(), value.ptr());
 	}
 
 	Uint32 getHash(char const* cliteral) {

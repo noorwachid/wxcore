@@ -111,4 +111,6 @@ namespace wx {
 	Uint32 getHash(char const* value);
 
 	Uint32 getHash(String const& value);
+
+	Uint32 getHash(int count, Byte const* ptr);
 }
