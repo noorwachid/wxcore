@@ -1,7 +1,7 @@
 #pragma once
 
-#include "wx/core/assert.hpp"
-#include "wx/core/span.hpp"
+#include "wx/core/Assert.hpp"
+#include "wx/core/Span.hpp"
 #include <cstring>
 #include <new>
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "wx/core/hash.hpp"
+#include "wx/core/Hash.hpp"
 #include <cassert>
 #include <new>
 

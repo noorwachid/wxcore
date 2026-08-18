@@ -1,5 +1,5 @@
-#include "wx/core/conv.hpp"
-#include "wx/core/convfastfloat.cpp"
+#include "wx/core/Conv.hpp"
+#include "wx/core/ConvFastFloat.cpp"
 #include <charconv>
 
 namespace wx {

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "wx/core/list.hpp"
-#include "wx/core/func.hpp"
+#include "wx/core/List.hpp"
+#include "wx/core/Func.hpp"
 
 namespace wx {
 	template <typename T>

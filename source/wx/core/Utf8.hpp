@@ -1,7 +1,7 @@
 #pragma once
 
-#include "wx/core/string.hpp"
-#include "wx/core/numeric.hpp"
+#include "wx/core/String.hpp"
+#include "wx/core/Numeric.hpp"
 
 namespace wx::utf8 {
 	String expand(Uint32 codepoint);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "wx/core/ref.hpp"
+#include "wx/core/Ref.hpp"
 #include <utility>
 
 namespace wx {

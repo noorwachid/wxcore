@@ -1,6 +1,6 @@
 #pragma once
 
-#include "wx/core/numeric.hpp"
+#include "wx/core/Numeric.hpp"
 
 namespace wx {
 	Uint32 getHash(Uint8 v);

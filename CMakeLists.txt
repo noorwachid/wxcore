@@ -9,11 +9,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(SOURCES
-	source/wx/core/assert.cpp
-	source/wx/core/conv.cpp
-	source/wx/core/hash.cpp
-	source/wx/core/string.cpp
-	source/wx/core/utf8.cpp
+	source/wx/core/Assert.cpp
+	source/wx/core/Conv.cpp
+	source/wx/core/Hash.cpp
+	source/wx/core/Utf8.cpp
+	source/wx/core/String.cpp
 )
 
 add_library(wxcore STATIC ${SOURCES})

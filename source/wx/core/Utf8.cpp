@@ -1,4 +1,4 @@
-#include "wx/core/utf8.hpp"
+#include "wx/core/Utf8.hpp"
 
 namespace wx::utf8 {
 	String expand(Uint32 codepoint) {

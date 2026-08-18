@@ -1,7 +1,7 @@
 #pragma once
 
-#include "wx/core/span.hpp"
-#include "wx/core/numeric.hpp"
+#include "wx/core/Span.hpp"
+#include "wx/core/Numeric.hpp"
 
 namespace wx {
 	class String {

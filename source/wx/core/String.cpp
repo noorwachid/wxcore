@@ -1,4 +1,4 @@
-#include "wx/core/string.hpp"
+#include "wx/core/String.hpp"
 #include <cstring>
 
 namespace wx {

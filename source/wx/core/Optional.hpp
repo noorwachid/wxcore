@@ -1,6 +1,6 @@
 #pragma once
 
-#include "wx/core/assert.hpp"
+#include "wx/core/Assert.hpp"
 #include <new>
 
 namespace wx {

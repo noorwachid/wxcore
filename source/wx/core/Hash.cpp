@@ -1,4 +1,4 @@
-#include "wx/core/hash.hpp"
+#include "wx/core/Hash.hpp"
 
 namespace wx {
 	Uint32 getHash(Uint8 v) {
