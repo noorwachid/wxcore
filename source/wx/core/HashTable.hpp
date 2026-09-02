@@ -124,6 +124,10 @@ namespace wx {
 			return *_storeStorage(&_storage, key, static_cast<V&&>(value));
 		}
 
+		void remove(K const& key) {
+			_dropStorage(&_storage, key);
+		}
+
 		void clear() {
 			if (_storage.buckets == nullptr) return;
 			for (int i = 0; i < _storage.capacity; i++) {
@@ -131,6 +135,7 @@ namespace wx {
 				if (bucket.occupied) {
 					bucket.entry.key.~K();
 					bucket.entry.value.~V();
+					bucket.occupied = false;
 				}
 			}
 			_storage.count = 0;
@@ -315,6 +320,37 @@ namespace wx {
 				}
 			}
 			return nullptr;
+		}
+
+		void _dropStorage(Storage* storage, K const& key) {
+			int index = getHash(key) & (storage->capacity - 1);
+			for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
+				int currentIndex = index + probeDistance;
+				if (currentIndex >= storage->capacity) {
+					currentIndex -= storage->capacity;
+				}
+				Bucket* bucket = storage->buckets + currentIndex;
+				if (bucket->occupied && bucket->entry.key == key) {
+					if (currentIndex == storage->firstIndex) {
+						storage->firstIndex = storage->buckets[storage->firstIndex].nextIndex;
+					}
+					if (currentIndex == storage->lastIndex) {
+						storage->lastIndex = storage->buckets[storage->lastIndex].previousIndex;
+					}
+					if (bucket->previousIndex != -1) {
+						storage->buckets[bucket->previousIndex].nextIndex = bucket->nextIndex;
+					}
+					if (bucket->nextIndex != -1) {
+						storage->buckets[bucket->nextIndex].previousIndex = bucket->previousIndex;
+					}
+					bucket->occupied = false;
+					bucket->entry.key.~K();
+					bucket->entry.value.~V();
+					storage->count--;
+					return;
+				}
+			}
+			return;
 		}
 
 	private:
