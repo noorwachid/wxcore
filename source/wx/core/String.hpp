@@ -32,15 +32,23 @@ namespace wx {
 
 		Byte& operator[](int index);
 
-		void append(Byte item);
-
 		void append(char const* cliteral);
 
 		void append(String const& other);
 
 		void append(int count, Byte const* items);
 
+		void insert(int index, char const* cliteral);
+
+		void insert(int index, String const& other);
+
+		void insert(int index, int count, Byte const* items);
+
+		void remove(int index, int count = -1);
+
 		void reserve(int capacity);
+
+		void clear();
 
 		int getCapacity() const;
 

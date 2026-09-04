@@ -102,6 +102,75 @@ namespace wx {
 		}
 	}
 
+	void String::insert(int index, char const* cliteral) {
+		insert(index, ccount(cliteral), (Byte const*) cliteral);
+	}
+
+	void String::insert(int index, String const& other) {
+		insert(index, other.count(), other.ptr());
+	}
+
+	void String::insert(int index, int cnt, Byte const* items) {
+		int oldCnt = count();
+		int oldCap = getCapacity();
+		int fit = oldCnt + cnt;
+		if (fit > oldCap) {
+			reserve(fit > oldCap * 2 ? fit : oldCap * 2);
+		}
+		if (_isSmall()) {
+			memmove(
+				&_embedded[index + cnt],
+				&_embedded[index],
+				(oldCnt - index)
+			);
+			for (int i = 0; i < cnt; i++) {
+				_embedded[index + i] = items[i];
+			}
+			_tag += cnt;
+			_embedded[_tag] = 0;
+		} else {
+			Byte* ptr = (Byte*)(uintptr_t) _getPayload();
+
+			memmove(
+				&ptr[index + cnt],
+				&ptr[index],
+				(oldCnt - index)
+			);
+			for (int i = 0; i < cnt; i++) {
+				ptr[index + i] = items[i];
+			}
+			_heap.count += cnt;
+			ptr[_heap.count] = 0;
+		}
+	}
+
+	void String::remove(int index, int cnt) {
+		// BOUNDS_CHECK(index, _count);
+		int oldCnt = count();
+		int oldCap = getCapacity();
+		if (cnt == -1) {
+			cnt = oldCnt - index;
+		}
+		if (_isSmall()) {
+			memmove(
+				&_embedded[index],
+				&_embedded[index + cnt],
+				(oldCnt - index - cnt)
+			);
+			_tag -= cnt;
+			_embedded[_tag] = 0;
+		} else {
+			Byte* ptr = (Byte*)(uintptr_t) _getPayload();
+			memmove(
+				&ptr[index],
+				&ptr[index + cnt],
+				(oldCnt - index - cnt)
+			);
+			_heap.count -= cnt;
+			ptr[_heap.count] = 0;
+		}
+	}
+
 	void String::reserve(int capacity) {
 		if (_isSmall()) {
 			if (_embeddedCapacity > capacity) return;
@@ -127,6 +196,17 @@ namespace wx {
 		_tag = tagMask | (payloadMask & (Uint64)(uintptr_t) newItems);
 		_heap.capacity = capacity;
 		_heap.count = oldCount;
+	}
+
+	void String::clear() {
+		if (_isSmall()) {
+			_tag = 0;
+			_embedded[_tag] = 0;
+		} else {
+			Byte* ptr = (Byte*)(uintptr_t) _getPayload();
+			_heap.count = 0;
+			ptr[_heap.count] = 0;
+		}
 	}
 
 	int String::getCapacity() const {
