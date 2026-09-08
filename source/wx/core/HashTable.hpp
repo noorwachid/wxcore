@@ -2,6 +2,8 @@
 
 #include "wx/core/Hash.hpp"
 #include <cassert>
+#include <cstdio>
+#include <cstring>
 #include <new>
 
 namespace wx {
@@ -15,6 +17,7 @@ namespace wx {
 
 		struct Bucket {
 			Entry entry;
+			Uint32 hash;
 			bool occupied;
 			int previousIndex;
 			int nextIndex;
@@ -136,6 +139,7 @@ namespace wx {
 					bucket.entry.key.~K();
 					bucket.entry.value.~V();
 					bucket.occupied = false;
+					bucket.hash = 0;
 				}
 			}
 			_storage.count = 0;
@@ -179,6 +183,18 @@ namespace wx {
 			return _query(key);
 		}
 
+		void debug() {
+			printf("[INTERNAL]\n");
+			for (int i = 0; i < _storage.capacity; i++) {
+				Bucket& bucket = _storage.buckets[i];
+				printf("%d: (%d)", i, bucket.hash & (_storage.capacity - 1));
+				if (bucket.occupied) {
+					printf(" %s, %d", bucket.entry.key.cptr(), bucket.entry.value);
+				}
+				printf("\n");
+			}
+		}
+
 	private:
 		V* _query(K const& key) const {
 			int index = getHash(key) & (_storage.capacity - 1);
@@ -189,7 +205,8 @@ namespace wx {
 					current -= _storage.capacity;
 				}
 				Bucket* bucket = _storage.buckets + current;
-				if (bucket->occupied && bucket->entry.key == key) return &bucket->entry.value;
+				if (!bucket->occupied) return nullptr; // early return
+				if (bucket->entry.key == key) return &bucket->entry.value;
 			}
 
 			return nullptr;
@@ -197,13 +214,14 @@ namespace wx {
 
 		Storage _copyStorage(int capacity, Storage const* oldStorage) {
 			Storage newStorage;
-			Bucket* newBuckets = (Bucket*) ::operator new(capacity * sizeof(Bucket) * capacity);
+			Bucket* newBuckets = (Bucket*) ::operator new(capacity * sizeof(Bucket));
 
 			newStorage.buckets = newBuckets;
 
-
 			for (int i = 0; i < capacity; i++) {
 				newBuckets[i].occupied = false;
+				newBuckets[i].hash = 0;
+				newBuckets[i].previousIndex = -1;
 				newBuckets[i].nextIndex = -1;
 			}
 
@@ -251,7 +269,8 @@ namespace wx {
 		}
 
 		V* _storeStorage(Storage* storage, K const& key, V const& value) {
-			int index = getHash(key) & (storage->capacity - 1);
+			Uint32 hash = getHash(key);
+			int index = hash & (storage->capacity - 1);
 			for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
 				int currentIndex = index + probeDistance;
 				if (currentIndex >= storage->capacity) {
@@ -260,6 +279,7 @@ namespace wx {
 				Bucket* bucket = storage->buckets + currentIndex;
 				if (!bucket->occupied) {
 					bucket->occupied = true;
+					bucket->hash = hash;
 					bucket->nextIndex = -1;  // FIX: terminate properly
 					bucket->previousIndex = -1;
 
@@ -287,7 +307,8 @@ namespace wx {
 		}
 
 		V* _storeStorage(Storage* storage, K const& key, V&& value) {
-			int index = getHash(key) & (storage->capacity - 1);
+			Uint32 hash = getHash(key);
+			int index = hash & (storage->capacity - 1);
 			for (int probeDistance = 0; probeDistance < storage->capacity; probeDistance++) {
 				int currentIndex = index + probeDistance;
 				if (currentIndex >= storage->capacity) {
@@ -296,6 +317,7 @@ namespace wx {
 				Bucket* bucket = storage->buckets + currentIndex;
 				if (!bucket->occupied) {
 					bucket->occupied = true;
+					bucket->hash = hash;
 					bucket->nextIndex = -1;  // FIX: terminate properly
 					bucket->previousIndex = -1;
 
@@ -344,14 +366,80 @@ namespace wx {
 						storage->buckets[bucket->nextIndex].previousIndex = bucket->previousIndex;
 					}
 					bucket->occupied = false;
+					bucket->hash = 0;
 					bucket->entry.key.~K();
 					bucket->entry.value.~V();
 					storage->count--;
+					_repairStorage(storage, currentIndex);
 					return;
 				}
 			}
 			return;
 		}
+
+		int _distance(int from, int to, int capacity) const {
+			if (to >= from) {
+				return to - from;
+			}
+			return capacity - from + to;
+		}
+
+		void _repairStorage(Storage* storage, int hole) {
+			const int capacity = storage->capacity;
+
+			int current = hole + 1;
+			if (current == capacity) {
+				current = 0;
+			}
+
+			while (storage->buckets[current].occupied) {
+				Bucket& bucket = storage->buckets[current];
+
+				int home = bucket.hash & (capacity - 1);
+
+				// Does this entry's probe sequence cross the hole?
+				int distanceToHole = _distance(home, hole, capacity);
+				int distanceToCurrent = _distance(home, current, capacity);
+
+				if (distanceToHole < distanceToCurrent) {
+					// Move current -> hole.
+					Bucket* destination = storage->buckets + hole;
+
+					// Save linkage information before overwriting.
+					int previousIndex = bucket.previousIndex;
+					int nextIndex = bucket.nextIndex;
+
+					memcpy(destination, &bucket, sizeof(Bucket));
+
+					// Fix iteration linked list.
+					if (previousIndex != -1) {
+						storage->buckets[previousIndex].nextIndex = hole;
+					} else {
+						storage->firstIndex = hole;
+					}
+
+					if (nextIndex != -1) {
+						storage->buckets[nextIndex].previousIndex = hole;
+					} else {
+						storage->lastIndex = hole;
+					}
+
+					// The old location becomes the new hole.
+					bucket.occupied = false;
+					bucket.hash = 0;
+					bucket.previousIndex = -1;
+					bucket.nextIndex = -1;
+
+					hole = current;
+				}
+
+				current++;
+				if (current == capacity) {
+					current = 0;
+				}
+			}
+		}
+
 
 	private:
 		static constexpr int _initialCapacity = 4;

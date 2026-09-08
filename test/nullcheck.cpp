@@ -1,4 +1,6 @@
-#include "Wx/Optional.h"
+#include "wx/core/Optional.hpp"
+
+using namespace wx;
 
 int main() {
 	Optional<int> value = 2;

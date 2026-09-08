@@ -1,7 +1,9 @@
-#include "Wx/List.h"
-#include "Wx/HashTable.h"
-#include "Wx/Optional.h"
+#include "wx/core/List.hpp"
+#include "wx/core/HashTable.hpp"
+#include "wx/core/Optional.hpp"
 #include <cstdio>
+
+using namespace wx;
 
 struct Dummy {
 	Dummy(): value{0} {

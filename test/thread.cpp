@@ -1,8 +1,10 @@
 #include <cstdio>
 
-#include "Wx/Ref.h"
-#include "Wx/Func.h"
+#include "wx/core/Ref.hpp"
+#include "wx/core/Func.hpp"
 #include <pthread.h>
+
+using namespace wx;
 
 class Thread: public RefObject {
 public:

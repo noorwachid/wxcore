@@ -1,9 +1,9 @@
-#include "wx/core/func.hpp"
-#include "wx/core/hashtable.hpp"
-#include "wx/core/list.hpp"
-#include "wx/core/sort.hpp"
-#include "wx/core/string.hpp"
-#include "wx/core/ref.hpp"
+#include "wx/core/Func.hpp"
+#include "wx/core/HashTable.hpp"
+#include "wx/core/List.hpp"
+#include "wx/core/Sort.hpp"
+#include "wx/core/String.hpp"
+#include "wx/core/Ref.hpp"
 #include <cstdio>
 
 using namespace wx;
@@ -39,6 +39,9 @@ void run() {
 
 	for (auto it = table.iterate(); it.hasNext(); it.next()) {
 		printf("%s: %d\n", it.get().key.cptr(), it.get().value);
+	}
+	if (table.has("four")) {
+		printf("got four: %d\n", table.get("four"));
 	}
 
 	Ref<Dummy> dummy = new Dummy();

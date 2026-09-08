@@ -1,4 +1,6 @@
-#include "Wx/List.h"
+#include "wx/core/List.hpp"
+
+using namespace wx;
 
 int main() {
 	List<int> list;
