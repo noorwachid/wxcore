@@ -41,7 +41,7 @@ namespace wx {
 			return _object;
 		}
 
-		IFuncObject* const& ptr() const {
+		IFuncObject* ptr() const {
 			return _object.ptr();
 		}
 
