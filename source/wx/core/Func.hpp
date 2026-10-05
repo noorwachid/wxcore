@@ -11,7 +11,7 @@ namespace wx {
 	class Func<R (Args...)> {
 	private:
 		struct IFuncObject: RefObject {
-			virtual R invoke(Args&&... args) = 0;
+			virtual R invoke(Args... args) = 0;
 		};
 
 		template <typename O>
@@ -20,7 +20,7 @@ namespace wx {
 
 			FuncObject(O const& o) : object(o) {}
 
-			R invoke(Args&&... args) override {
+			R invoke(Args... args) override {
 				return object(std::forward<Args>(args)...);
 			}
 		};
@@ -28,12 +28,14 @@ namespace wx {
 	public:
 		Func() = default;
 
+		Func(decltype(nullptr) ptr) {}
+
 		template <typename F>
 		Func(F const& f) {
 			_object = new FuncObject<F>(f);
 		}
 
-		R operator()(Args&&... args) const {
+		R operator()(Args... args) const {
 			return _object->invoke(std::forward<Args>(args)...);
 		}
 
@@ -49,3 +51,4 @@ namespace wx {
 		Ref<IFuncObject> _object;
 	};
 }
+
