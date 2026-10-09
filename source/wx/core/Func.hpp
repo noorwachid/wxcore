@@ -40,7 +40,7 @@ namespace wx {
 		}
 
 		explicit operator bool() const {
-			return _object;
+			return _object.ptr() != nullptr;
 		}
 
 		IFuncObject* ptr() const {
