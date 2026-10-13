@@ -3,6 +3,8 @@
 #include "wx/core/Span.hpp"
 #include "wx/core/Numeric.hpp"
 
+#define WX_SSPAN(x_) wx::Span<wx::Byte>(wx::String::ccount(x_), (wx::Byte const*) x_)
+
 namespace wx {
 	class String {
 	public:
