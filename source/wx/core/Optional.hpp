@@ -64,6 +64,10 @@ namespace wx {
 			return _value;
 		}
 
+		T const& getOr(T const& fallback) const {
+			return !_isNull ? _value : fallback;
+		}
+
 		T& get() {
 			WX_ASSERT(!_isNull, "accessing invalid state");
 			return _value;
