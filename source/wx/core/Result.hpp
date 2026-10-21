@@ -99,7 +99,7 @@ namespace wx {
 
 		union {
 			T _value;
-			T _error;
+			E _error;
 		};
 		bool _isError;
 	};
