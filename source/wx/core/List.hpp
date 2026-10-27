@@ -3,6 +3,7 @@
 #include "wx/core/Assert.hpp"
 #include "wx/core/Span.hpp"
 #include <cstring>
+#include <initializer_list>
 #include <new>
 
 namespace wx {
@@ -14,6 +15,13 @@ namespace wx {
 
 		List(int count, T const* items) {
 			_init(count, items);
+		}
+
+		List(std::initializer_list<T> const& items): _items{nullptr}, _count{0}, _capacity{0} {
+			reserve(items.size());
+			for (auto const& item: items) {
+				append(item);
+			}
 		}
 
 		List(List const& copy) {
