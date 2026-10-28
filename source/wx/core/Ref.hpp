@@ -21,7 +21,7 @@ namespace wx {
 		}
 
 	private:
-		mutable std::atomic<int> _refCount = 1;
+		mutable std::atomic<int> _refCount = 0;
 	};
 
 	template <typename T>
@@ -31,6 +31,7 @@ namespace wx {
 		}
 
 		Ref(T* ptr): _ptr{ptr} {
+			_retain(ptr);
 			static_assert(std::is_base_of<RefObject, T>(), "invalid ref creation");
 		}
 
