@@ -1,6 +1,7 @@
 #pragma once
 
 #include "wx/core/Hash.hpp"
+#include "wx/core/Assert.hpp"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -150,6 +151,8 @@ namespace wx {
 
 		void reserve(int capacity) {
 			if (capacity <= _storage.capacity) return;
+			WX_ASSERT((capacity & (capacity - 1)) != 1, "HashTable capacity must be a power of two");
+
 			Storage newStorage = _copyStorage(capacity, &_storage);
 			_deleteStorage(&_storage);
 			_storage = newStorage;
