@@ -1,4 +1,4 @@
-#include "wx/core/Format.hpp"
+#include "wx/core/Formatter.hpp"
 #include "wx/core/Conv.hpp"
 
 namespace wx {

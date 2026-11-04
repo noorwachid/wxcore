@@ -15,7 +15,6 @@ set(SOURCES
 	source/wx/core/Utf8.cpp
 	source/wx/core/String.cpp
 	source/wx/core/Formatter.cpp
-	source/wx/core/Printer.cpp
 )
 
 add_library(wxcore STATIC ${SOURCES})
