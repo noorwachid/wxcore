@@ -15,6 +15,8 @@ namespace wx {
 
 	void fmtBuild(String& out, wx::String const& value);
 
+	void fmtBuild(String& out, wx::Span<wx::Byte> value);
+
     void fmtBuildRecursive(String& out, char const*& fmt);
 
     template <typename T, typename... Args>

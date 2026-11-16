@@ -36,6 +36,10 @@ namespace wx {
 		out.append(value);
 	}
 
+	void fmtBuild(String& out, wx::Span<wx::Byte> value) {
+		out.append(value.count(), value.ptr());
+	}
+
     void fmtBuildRecursive(String& out, char const*& fmt) {
         while (*fmt)
             out.append(1, (Byte const*)fmt++);
